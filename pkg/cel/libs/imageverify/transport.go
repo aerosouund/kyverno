@@ -1,6 +1,7 @@
 package imageverify
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"reflect"
@@ -25,14 +26,18 @@ func NewMultiAuthTransport(target authn.Resource, kcs ...authn.Keychain) (http.R
 		auths = append(auths, a)
 	}
 
-	w := transport.Wrapper{}
+	w := &transport.Wrapper{}
+
 	v := reflect.ValueOf(w).Elem().FieldByName("inner")
+	if !v.IsValid() {
+		return nil, errors.New("transport.Wrapper has no field 'inner'")
+	}
 
 	reflect.NewAt(v.Type(), unsafe.Pointer(v.UnsafeAddr())).
 		Elem().
 		Set(reflect.ValueOf(&MultiAuthTransport{auths: auths}))
 
-	return &w, nil
+	return w, nil
 }
 
 func (t *MultiAuthTransport) RoundTrip(req *http.Request) (*http.Response, error) {

@@ -563,6 +563,9 @@ func (c *compiledPolicy) MutateDigestWithActivation(
 			} else if !apply {
 				continue
 			}
+			t, _ := imageverify.NewMultiAuthTransport(nil)
+			c.authOpts = append(c.authOpts, remote.WithTransport(t))
+
 			data, err := imgCtx.Get(ctx, image, imageverify.WithRequestContext(ctx, c.authOpts), c.nameOpts)
 			if err != nil {
 				// Record the failure and carry on: an image that cannot be resolved must not

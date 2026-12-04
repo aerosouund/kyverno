@@ -189,6 +189,9 @@ func (f *IvFuncs) verify_image_signature_string_stringarray(image ref.Val, attes
 			}
 		}
 
+		t, _ := NewMultiAuthTransport(nil)
+		f.authOpts = append(f.authOpts, remote.WithTransport(t))
+
 		// Fetch image data once before the loop: the image reference and
 		// credentials are the same for every attestor.
 		img, err := f.imgCtx.Get(ctx, image, WithRequestContext(ctx, f.authOpts), f.nameOpts)
@@ -291,6 +294,9 @@ func (f *IvFuncs) verify_image_attestations_string_string_stringarray(args ...re
 				}
 			}
 		}
+		t, _ := NewMultiAuthTransport(nil)
+		f.authOpts = append(f.authOpts, remote.WithTransport(t))
+
 		img, err := f.imgCtx.Get(ctx, image, WithRequestContext(ctx, f.authOpts), f.nameOpts)
 		if err != nil {
 			return types.NewErr("failed to get imagedata: %v", err)
